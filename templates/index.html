@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillPath AI | Udemy Course Recommender</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body>
+  <div class="bg-layer"></div>
+
+  <header class="hero container reveal">
+    <p class="eyebrow">Career Intelligence Tool</p>
+    <h1>Find the right Udemy courses for your next role.</h1>
+    <p class="subtext">
+      Enter your target job and get ranked recommendations from your trained model,
+      with practical filters for price and course type.
+    </p>
+  </header>
+
+  <main class="container grid-layout">
+    <section class="panel form-panel reveal stagger-1">
+      <h2>Recommendation Inputs</h2>
+      <form method="POST" action="/" novalidate>
+        <label for="job_title">Target Job Role</label>
+        <input
+          id="job_title"
+          name="job_title"
+          type="text"
+          placeholder="e.g. Data Analyst, Web Developer, Accountant"
+          value="{{ form_data.job_title }}"
+          required
+        />
+
+        <label for="top_n">Number of Courses</label>
+        <input
+          id="top_n"
+          name="top_n"
+          type="number"
+          min="1"
+          max="20"
+          value="{{ form_data.top_n }}"
+        />
+
+        <label for="course_type">Course Type</label>
+        <select id="course_type" name="course_type">
+          <option value="all" {% if form_data.course_type == 'all' %}selected{% endif %}>All</option>
+          <option value="paid" {% if form_data.course_type == 'paid' %}selected{% endif %}>Paid Only</option>
+          <option value="free" {% if form_data.course_type == 'free' %}selected{% endif %}>Free Only</option>
+        </select>
+
+        <label for="max_price">Max Price (optional)</label>
+        <input
+          id="max_price"
+          name="max_price"
+          type="number"
+          min="0"
+          step="1"
+          placeholder="e.g. 100"
+          value="{{ form_data.max_price }}"
+        />
+
+        <button type="submit">Generate Recommendations</button>
+      </form>
+
+      {% if error %}
+        <p class="alert">{{ error }}</p>
+      {% endif %}
+    </section>
+
+    <section class="panel results-panel reveal stagger-2">
+      <div class="results-header">
+        <h2>Top Courses</h2>
+        <span>{{ results|length }} result{% if results|length != 1 %}s{% endif %}</span>
+      </div>
+
+      {% if results %}
+        <div class="result-list">
+          {% for row in results %}
+            <article class="course-card">
+              <h3>{{ row.course_title }}</h3>
+              <p class="meta">
+                <span>{{ row.subject }}</span>
+                <span>{{ row.level }}</span>
+              </p>
+
+              <div class="chips">
+                <span class="chip">{{ 'Paid' if row.is_paid else 'Free' }}</span>
+                <span class="chip">${{ '%.0f'|format(row.price) }}</span>
+                <span class="chip">{{ row.num_subscribers|int }} subscribers</span>
+                <span class="chip">{{ row.num_reviews|int }} reviews</span>
+              </div>
+
+              <div class="scores">
+                <div>
+                  <label>Similarity</label>
+                  <strong>{{ '%.3f'|format(row.similarity) }}</strong>
+                </div>
+                <div>
+                  <label>Final Score</label>
+                  <strong>{{ '%.3f'|format(row.final_score) }}</strong>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty">Your recommendations will appear here after you submit a job role.</p>
+      {% endif %}
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
